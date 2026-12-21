@@ -16,26 +16,32 @@ Start of the period (inclusive), e.g. '2026-03-01T08:00:00+01:00'.
 End of the period (inclusive). Defaults to the current time.
 .PARAMETER Server
 Domain controller to query. Defaults to a discovered writable DC.
+.PARAMETER ExcludeConfiguration
+Search only the domain naming context. By default the configuration
+naming context is searched too.
 .PARAMETER IncludeConfiguration
-Also search the configuration naming context.
+Obsolete and ignored: the configuration naming context is now searched by default.
+Kept so that existing calls keep working.
 .PARAMETER ExistingOnly
 List as changed only objects that were created before Since.
 .PARAMETER CsvDirectory
 Folder for CSV exports (semicolon-delimited, UTF-8). Created if it does not exist.
 .EXAMPLE
-.\Get-jzADChanges.ps1 -Since '2026-03-01T08:00:00+01:00' -IncludeConfiguration -CsvDirectory .\Report
+.\Get-jzADChanges.ps1 -Since '2026-03-01T08:00:00+01:00' -CsvDirectory .\Report
 .EXAMPLE
-.\Get-jzADChanges.ps1 -Since '2026-03-01T08:00:00+01:00' -Until '2026-03-01T17:00:00+01:00'
+.\Get-jzADChanges.ps1 -Since '2026-03-01T08:00:00+01:00' -Until '2026-03-01T17:00:00+01:00' -ExcludeConfiguration
 .NOTES
 Author:  Jan Zak (honzabfu)
 Date:    2026-12-21
-Version: 1.1.0
+Version: 1.2.0
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
     [datetimeoffset]$Since,
     [string]$Server,
+    [switch]$ExcludeConfiguration,
+    [Parameter(DontShow)]
     [switch]$IncludeConfiguration,
     [switch]$ExistingOnly,
     [string]$CsvDirectory,
@@ -50,7 +56,7 @@ if (-not $Server) {
 $root = Get-ADRootDSE -Server $Server
 $dc = $root.dnsHostName
 $bases = @($root.defaultNamingContext)
-if ($IncludeConfiguration) { $bases += $root.configurationNamingContext }
+if (-not $ExcludeConfiguration) { $bases += $root.configurationNamingContext }
 $utc = $Since.UtcDateTime
 $untilUtc = $Until.UtcDateTime
 $stamp = $utc.ToString('yyyyMMddHHmmss.0Z', [cultureinfo]::InvariantCulture)
