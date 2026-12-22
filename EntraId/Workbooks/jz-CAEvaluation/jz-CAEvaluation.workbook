@@ -5,7 +5,7 @@
       "type": 1,
       "name": "header",
       "content": {
-        "json": "## Entra ID: Conditional Access evaluation (report-only and enabled)\n**jz-CAEvaluation** · version 10 (2026-12-22) · [tools.jan-zak.cz](https://tools.jan-zak.cz) · More workbooks: [jz-scripts-pub](https://github.com/honzabfu/jz-scripts-pub)\n\nOne row per `PolicyId`. Verdicts are informative only, no thresholds have been decided. Counts are evaluation records from sign-ins, users are an approximate `dcount`. Exclusions and sign-in type apply to both evaluation tabs."
+        "json": "## Entra ID: Conditional Access evaluation (report-only and enabled)\n**jz-CAEvaluation** · version 11 (2026-12-22) · [tools.jan-zak.cz](https://tools.jan-zak.cz) · More workbooks: [jz-scripts-pub](https://github.com/honzabfu/jz-scripts-pub)\n\nOne row per `PolicyId`. Verdicts are informative only, no thresholds have been decided. Counts are evaluation records from sign-ins, users are an approximate `dcount`. Exclusions and sign-in type apply to both evaluation tabs."
       }
     },
     {
@@ -267,6 +267,64 @@
                   {
                     "columnId": "Users",
                     "label": "Users"
+                  }
+                ]
+              }
+            },
+            "conditionalVisibility": {
+              "parameterName": "CausePolicyId",
+              "comparison": "isNotEqualTo",
+              "value": ""
+            }
+          },
+          {
+            "type": 3,
+            "name": "causes-detail",
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "union isfuzzy=true\n    (SigninLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"Interactive\", CaRaw = tostring(ConditionalAccessPolicies)),\n    (AADNonInteractiveUserSignInLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"NonInteractive\", CaRaw = tostring(ConditionalAccessPolicies))\n| where SignInType in ({SignInType})\n| where isempty(UserPrincipalName) or not(set_has_element(split(tolower(replace_string(@\"{ExcludeUsers}\", \" \", \"\")), \",\"), tolower(UserPrincipalName)))\n| project TimeGenerated, Id, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription, CaRaw\n| mv-expand CA = todynamic(CaRaw)\n| extend PolicyId = tostring(CA.id), Result = tostring(CA.result)\n| where PolicyId == \"{CausePolicyId}\" and Result in (\"reportOnlyFailure\", \"reportOnlyInterrupted\")\n| project TimeGenerated, UserPrincipalName, AppDisplayName, SignInType, Result, ResultType, ResultDescription, RequestId = Id\n| order by TimeGenerated desc",
+              "size": 0,
+              "title": "All sign-ins behind the failures and required actions of the selected policy",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "visualization": "table",
+              "noDataMessage": "The selected policy has no failures or required actions.",
+              "showExportToExcel": true,
+              "gridSettings": {
+                "filter": true,
+                "rowLimit": 10000,
+                "labelSettings": [
+                  {
+                    "columnId": "TimeGenerated",
+                    "label": "Time"
+                  },
+                  {
+                    "columnId": "UserPrincipalName",
+                    "label": "User"
+                  },
+                  {
+                    "columnId": "AppDisplayName",
+                    "label": "Application"
+                  },
+                  {
+                    "columnId": "SignInType",
+                    "label": "Type"
+                  },
+                  {
+                    "columnId": "Result",
+                    "label": "Result"
+                  },
+                  {
+                    "columnId": "ResultType",
+                    "label": "Sign-in error code"
+                  },
+                  {
+                    "columnId": "ResultDescription",
+                    "label": "Sign-in error description"
+                  },
+                  {
+                    "columnId": "RequestId",
+                    "label": "Request ID"
                   }
                 ]
               }
@@ -582,13 +640,13 @@
             "name": "en-blocked",
             "content": {
               "version": "KqlItem/1.0",
-              "query": "let Ok = union isfuzzy=true\n    (SigninLogs | where TimeGenerated {TimeRange} | where ResultType == \"0\" | project CorrelationId, OkTime = TimeGenerated),\n    (AADNonInteractiveUserSignInLogs | where TimeGenerated {TimeRange} | where ResultType == \"0\" | project CorrelationId, OkTime = TimeGenerated);\nunion isfuzzy=true\n    (SigninLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"Interactive\", CaRaw = tostring(ConditionalAccessPolicies)),\n    (AADNonInteractiveUserSignInLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"NonInteractive\", CaRaw = tostring(ConditionalAccessPolicies))\n| where SignInType in ({SignInType})\n| where isempty(UserPrincipalName) or not(set_has_element(split(tolower(replace_string(@\"{ExcludeUsers}\", \" \", \"\")), \",\"), tolower(UserPrincipalName)))\n| project TimeGenerated, Id, CorrelationId, UserId, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription, CaRaw\n| mv-expand CA = todynamic(CaRaw)\n| extend PolicyId = tostring(CA.id), Policy = tostring(CA.displayName), Result = tostring(CA.result)\n| where Result == \"failure\" and ResultType != \"0\"\n| join kind=leftouter Ok on CorrelationId\n| summarize Recovered = countif(OkTime between (TimeGenerated .. (TimeGenerated + 10m))) > 0\n    by Id, PolicyId, Policy, TimeGenerated, UserId, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription\n| summarize SignIns = count(), Recovered = countif(Recovered), Users = dcount(UserId), LastSeen = max(TimeGenerated) by Policy, AppDisplayName, ResultType, PolicyId\n| extend NotRecovered = SignIns - Recovered\n| project Policy, AppDisplayName, ResultType, SignIns, Recovered, NotRecovered, Users, LastSeen, PolicyId\n| order by NotRecovered desc, Users desc",
+              "query": "let Ok = union isfuzzy=true\n    (SigninLogs | where TimeGenerated {TimeRange} | where ResultType == \"0\" | project CorrelationId, OkTime = TimeGenerated),\n    (AADNonInteractiveUserSignInLogs | where TimeGenerated {TimeRange} | where ResultType == \"0\" | project CorrelationId, OkTime = TimeGenerated);\nunion isfuzzy=true\n    (SigninLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"Interactive\", CaRaw = tostring(ConditionalAccessPolicies)),\n    (AADNonInteractiveUserSignInLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"NonInteractive\", CaRaw = tostring(ConditionalAccessPolicies))\n| where SignInType in ({SignInType})\n| where isempty(UserPrincipalName) or not(set_has_element(split(tolower(replace_string(@\"{ExcludeUsers}\", \" \", \"\")), \",\"), tolower(UserPrincipalName)))\n| project TimeGenerated, Id, CorrelationId, UserId, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription, CaRaw\n| mv-expand CA = todynamic(CaRaw)\n| extend PolicyId = tostring(CA.id), Policy = tostring(CA.displayName), Result = tostring(CA.result)\n| where Result == \"failure\"\n| join kind=leftouter Ok on CorrelationId\n| summarize Recovered = countif(OkTime between (TimeGenerated .. (TimeGenerated + 10m))) > 0\n    by Id, PolicyId, Policy, TimeGenerated, UserId, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription\n| summarize SignIns = count(), Recovered = countif(Recovered), Users = dcount(UserId), LastSeen = max(TimeGenerated) by Policy, AppDisplayName = iff(isempty(AppDisplayName), \"(not specified)\", AppDisplayName), ResultType, PolicyId\n| extend NotRecovered = SignIns - Recovered, AppKey = base64_encode_tostring(AppDisplayName)\n| project Policy, AppDisplayName, ResultType, SignIns, Recovered, NotRecovered, Users, LastSeen, PolicyId, AppKey\n| order by NotRecovered desc, Users desc",
               "size": 0,
-              "title": "Failed sign-ins with an unsatisfied policy (select a row for details)",
+              "title": "Sign-ins with an unsatisfied policy (select a row for details)",
               "queryType": 0,
               "resourceType": "microsoft.operationalinsights/workspaces",
               "visualization": "table",
-              "noDataMessage": "No failed sign-ins with an unsatisfied policy.",
+              "noDataMessage": "No sign-ins with an unsatisfied policy.",
               "showExportToExcel": true,
               "gridSettings": {
                 "filter": true,
@@ -630,6 +688,12 @@
                     "columnId": "PolicyId",
                     "label": "Policy ID"
                   }
+                ],
+                "formatters": [
+                  {
+                    "columnMatch": "AppKey",
+                    "formatter": 5
+                  }
                 ]
               },
               "exportedParameters": [
@@ -637,8 +701,49 @@
                   "fieldName": "PolicyId",
                   "parameterName": "EnSelPolicyId",
                   "parameterType": 1
+                },
+                {
+                  "fieldName": "AppKey",
+                  "parameterName": "EnSelApp",
+                  "parameterType": 1
+                },
+                {
+                  "fieldName": "ResultType",
+                  "parameterName": "EnSelCode",
+                  "parameterType": 1
                 }
               ]
+            }
+          },
+          {
+            "type": 9,
+            "name": "en-detail-scope",
+            "content": {
+              "version": "KqlParameterItem/1.0",
+              "style": "pills",
+              "queryType": 0,
+              "resourceType": "microsoft.operationalinsights/workspaces",
+              "parameters": [
+                {
+                  "id": "6f1c2a10-1d0e-4c55-9a53-1b8f0a6e0004",
+                  "version": "KqlParameterItem/1.0",
+                  "name": "EnDetailScope",
+                  "label": "Details show",
+                  "type": 2,
+                  "isRequired": true,
+                  "value": "row",
+                  "typeSettings": {
+                    "additionalResourceOptions": [],
+                    "showDefault": false
+                  },
+                  "jsonData": "[{\"value\": \"row\", \"label\": \"Selected application and error code\"}, {\"value\": \"policy\", \"label\": \"All sign-ins of the selected policy\"}]"
+                }
+              ]
+            },
+            "conditionalVisibility": {
+              "parameterName": "EnSelPolicyId",
+              "comparison": "isNotEqualTo",
+              "value": ""
             }
           },
           {
@@ -646,9 +751,9 @@
             "name": "en-blocked-detail",
             "content": {
               "version": "KqlItem/1.0",
-              "query": "let Ok = union isfuzzy=true\n    (SigninLogs | where TimeGenerated {TimeRange} | where ResultType == \"0\" | project CorrelationId, OkTime = TimeGenerated),\n    (AADNonInteractiveUserSignInLogs | where TimeGenerated {TimeRange} | where ResultType == \"0\" | project CorrelationId, OkTime = TimeGenerated);\nunion isfuzzy=true\n    (SigninLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"Interactive\", CaRaw = tostring(ConditionalAccessPolicies)),\n    (AADNonInteractiveUserSignInLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"NonInteractive\", CaRaw = tostring(ConditionalAccessPolicies))\n| where SignInType in ({SignInType})\n| where isempty(UserPrincipalName) or not(set_has_element(split(tolower(replace_string(@\"{ExcludeUsers}\", \" \", \"\")), \",\"), tolower(UserPrincipalName)))\n| project TimeGenerated, Id, CorrelationId, UserId, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription, CaRaw\n| mv-expand CA = todynamic(CaRaw)\n| extend PolicyId = tostring(CA.id), Policy = tostring(CA.displayName), Result = tostring(CA.result)\n| where Result == \"failure\" and ResultType != \"0\"\n| where PolicyId == \"{EnSelPolicyId}\"\n| join kind=leftouter Ok on CorrelationId\n| summarize Recovered = countif(OkTime between (TimeGenerated .. (TimeGenerated + 10m))) > 0\n    by Id, PolicyId, Policy, TimeGenerated, UserId, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription\n| project TimeGenerated, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription, Recovered, RequestId = Id\n| order by TimeGenerated desc",
+              "query": "let Ok = union isfuzzy=true\n    (SigninLogs | where TimeGenerated {TimeRange} | where ResultType == \"0\" | project CorrelationId, OkTime = TimeGenerated),\n    (AADNonInteractiveUserSignInLogs | where TimeGenerated {TimeRange} | where ResultType == \"0\" | project CorrelationId, OkTime = TimeGenerated);\nunion isfuzzy=true\n    (SigninLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"Interactive\", CaRaw = tostring(ConditionalAccessPolicies)),\n    (AADNonInteractiveUserSignInLogs\n     | where TimeGenerated {TimeRange}\n     | extend SignInType = \"NonInteractive\", CaRaw = tostring(ConditionalAccessPolicies))\n| where SignInType in ({SignInType})\n| where isempty(UserPrincipalName) or not(set_has_element(split(tolower(replace_string(@\"{ExcludeUsers}\", \" \", \"\")), \",\"), tolower(UserPrincipalName)))\n| project TimeGenerated, Id, CorrelationId, UserId, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription, CaRaw\n| mv-expand CA = todynamic(CaRaw)\n| extend PolicyId = tostring(CA.id), Policy = tostring(CA.displayName), Result = tostring(CA.result)\n| where Result == \"failure\"\n| where PolicyId == \"{EnSelPolicyId}\"\n| where \"{EnDetailScope}\" == \"policy\" or (base64_encode_tostring(iff(isempty(AppDisplayName), \"(not specified)\", AppDisplayName)) == \"{EnSelApp}\" and ResultType == \"{EnSelCode}\")\n| join kind=leftouter Ok on CorrelationId\n| summarize Recovered = countif(OkTime between (TimeGenerated .. (TimeGenerated + 10m))) > 0\n    by Id, PolicyId, Policy, TimeGenerated, UserId, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription\n| project TimeGenerated, UserPrincipalName, AppDisplayName, SignInType, ResultType, ResultDescription, Recovered, RequestId = Id\n| order by TimeGenerated desc",
               "size": 0,
-              "title": "Details of the selected policy",
+              "title": "Sign-ins with the selected policy not satisfied",
               "queryType": 0,
               "resourceType": "microsoft.operationalinsights/workspaces",
               "visualization": "table",
@@ -656,7 +761,7 @@
               "showExportToExcel": true,
               "gridSettings": {
                 "filter": true,
-                "rowLimit": 1000,
+                "rowLimit": 10000,
                 "labelSettings": [
                   {
                     "columnId": "TimeGenerated",
@@ -676,11 +781,11 @@
                   },
                   {
                     "columnId": "ResultType",
-                    "label": "Error code"
+                    "label": "Sign-in error code"
                   },
                   {
                     "columnId": "ResultDescription",
-                    "label": "Description"
+                    "label": "Sign-in error description"
                   },
                   {
                     "columnId": "Recovered",
