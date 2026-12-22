@@ -2,6 +2,10 @@
 
 [English](#english) · [Česky](#česky)
 
+![Conditional Access policy matrix with verdicts](screenshot.png)
+
+*Anonymized lab data.*
+
 ## English
 
 Evaluation of Conditional Access policies (report-only and enabled) in Microsoft Entra ID, including rules from CA Policy plans.
