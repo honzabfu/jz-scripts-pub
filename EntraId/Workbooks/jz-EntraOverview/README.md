@@ -2,6 +2,10 @@
 
 [English](#english) · [Česky](#česky)
 
+![Overview tab: summary tiles and detection rules](screenshot.png)
+
+*Anonymized lab data.*
+
 ## English
 
 Overview of sign-ins, changes and threats in Microsoft Entra ID with 42 detection rules.

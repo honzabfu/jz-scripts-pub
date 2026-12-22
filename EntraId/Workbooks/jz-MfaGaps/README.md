@@ -2,6 +2,10 @@
 
 [English](#english) · [Česky](#česky)
 
+![Gaps tab: summary and applications without MFA](screenshot.png)
+
+*Anonymized lab data.*
+
 ## English
 
 Successful user sign-ins without MFA by application, user, resource, client, operating system and country.

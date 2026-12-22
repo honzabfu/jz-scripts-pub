@@ -2,6 +2,10 @@
 
 [English](#english) · [Česky](#česky)
 
+![Apps tab: applications with high permissions](screenshot.png)
+
+*Anonymized lab data.*
+
 ## English
 
 Applications and managed identities in Microsoft Entra ID: sign-ins, credential type, permissions and changes, with a filter for one application.
