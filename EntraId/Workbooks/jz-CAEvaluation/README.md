@@ -35,7 +35,10 @@ The workspace comes from the default resource of the workbook. To update, open t
 ### Usage
 
 - Select `Time range`, `Sign-in type` and optionally `Exclusions` (comma-separated UPNs).
-- Select a row in the matrix to see causes and details of the policy.
+- Select a row in the matrix to see causes of the policy. On `Report-only`, all sign-ins behind the failures and required actions are listed below the causes.
+- On `Enabled policies`, select a row in `Sign-ins with an unsatisfied policy` to see the sign-ins of that application and error code; `Details show` switches to all sign-ins of the policy.
+- `Sign-in error code` and its description belong to the whole sign-in, not to the selected policy.
+- A table shows at most 10000 rows; narrow `Time range` if a detail reaches the limit.
 
 ### Keep in mind
 
@@ -74,7 +77,10 @@ Workspace se bere z výchozího zdroje workbooku. Při aktualizaci otevřít ulo
 ### Použití
 
 - Zvolit `Time range`, `Sign-in type` a případně `Exclusions` (UPN oddělené čárkou).
-- Výběrem řádku v matici se zobrazí příčiny a detail politiky.
+- Výběrem řádku v matici se zobrazí příčiny politiky. Na `Report-only` jsou pod příčinami vypsána všechna přihlášení se selháním nebo požadovanou akcí.
+- Na `Enabled policies` výběr řádku v `Sign-ins with an unsatisfied policy` zobrazí přihlášení dané aplikace a chybového kódu; `Details show` přepne na všechna přihlášení politiky.
+- `Sign-in error code` a jeho popis patří celému přihlášení, ne vybrané politice.
+- Tabulka zobrazí nejvýše 10000 řádků; při dosažení limitu zúžit `Time range`.
 
 ### Na co myslet
 
