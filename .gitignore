@@ -1,0 +1,36 @@
+# This repository is PUBLIC: script outputs (AD/Entra data, account names, SIDs,
+# hostnames) must never be committed. Keep output rules matched by NAME, not by path,
+# so they keep protecting the data when a script moves to another folder.
+
+# Script outputs
+# Get-jzADChanges.ps1 -CsvDirectory: the documented example folder, plus every CSV
+# (exports contain real directory changes). Sample data, if ever needed: git add -f.
+Report/
+*.csv
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temp
+tmp/
+temp/
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+*.user
+*.swp
+
+# Secrets
+.env
+*.key
+*.pfx
+
+# Claude Code local settings
+.claude/settings.local.json
