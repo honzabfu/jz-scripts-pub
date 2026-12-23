@@ -1,6 +1,6 @@
 # jz-EntraOverview
 
-**Version 18** (2026-12-23)
+**Version 19** (2026-12-23)
 
 [English](#english) · [Česky](#česky)
 
