@@ -1,5 +1,7 @@
 # jz-EntraOverview
 
+**Version 18** (2026-12-23)
+
 [English](#english) · [Česky](#česky)
 
 ![Overview tab: summary tiles and detection rules](screenshot.png)
@@ -18,9 +20,10 @@ Overview of sign-ins, changes and threats in Microsoft Entra ID with 42 detectio
 | Users | What happened with user accounts: passwords, MFA, sign-ins, accounts and guests |
 | Locations | Where sign-ins came from and what happened from each place |
 | Apps | Applications, service principals, permissions and AI agents |
+| Conditional Access | Policies seen in sign-ins and who each one stops or would stop |
 | Changes | Tenant changes: roles, settings, groups, devices, Conditional Access |
 | Threats | Results of the detection rules and their findings |
-| Insights | Details of one user, group or application |
+| Investigate | Details of one user, group or application |
 
 ### Prerequisites
 
@@ -41,7 +44,7 @@ The workspace comes from the default resource of the workbook. To update, open t
 
 - Fill in `Emergency accounts` and `Expected countries` and save the workbook; without them two rules show `Not set up`.
 - Select a row in a list and use the button below it to open the related tab.
-- `Insights` shows details after you select an object in the list or type a name in `Investigate` (a group as `group:<name>`).
+- `Investigate` shows details after you select an object in the list or type a name in `Investigate` (a group as `group:<name>`).
 
 ### Keep in mind
 
@@ -49,6 +52,8 @@ The workspace comes from the default resource of the workbook. To update, open t
 - `Nothing found` means the rule ran on data. `Log is empty`, `No events`, `Needs history` and `Not set up` mean the rule cannot tell you anything.
 - The `vs before` comparison is computed from the logs when the workbook opens. If a log started to be collected recently, the previous period can be incomplete.
 - Places are approximate and a VPN changes them.
+- `Not known` means that the log does not say, for example which MFA method succeeded or whether a policy is on. Such sign-ins are not counted in the percentages.
+- `Users who stopped signing in` lists accounts that signed in during the previous period of the same length, but not in the selected one. It does not find accounts that never signed in or were inactive even earlier, and it needs history of twice the time range. Choose `30 days` to skip most holidays.
 
 ## Česky
 
@@ -64,9 +69,10 @@ Přehled přihlášení, změn a hrozeb v Microsoft Entra ID se 42 detekčními 
 | Users | Co se dělo s uživatelskými účty: hesla, MFA, přihlášení, účty a hosté |
 | Locations | Odkud se přihlašovalo a co se z kterého místa dělo |
 | Apps | Aplikace, service principals, oprávnění a AI agenti |
+| Conditional Access | Politiky viditelné v přihlášeních a koho každá zastavuje nebo by zastavila |
 | Changes | Změny v tenantu: role, nastavení, skupiny, zařízení, Conditional Access |
 | Threats | Výsledky detekčních pravidel a jejich nálezy |
-| Insights | Detail jednoho uživatele, skupiny nebo aplikace |
+| Investigate | Detail jednoho uživatele, skupiny nebo aplikace |
 
 ### Předpoklady
 
@@ -87,7 +93,7 @@ Workspace se bere z výchozího zdroje workbooku. Při aktualizaci otevřít ulo
 
 - Vyplnit `Emergency accounts` a `Expected countries` a workbook uložit; bez nich dvě pravidla hlásí `Not set up`.
 - V seznamech vybrat řádek a tlačítkem pod ním přejít na navazující záložku.
-- `Insights` ukáže detail po výběru objektu v seznamu nebo po zadání jména do `Investigate` (skupina jako `group:<název>`).
+- `Investigate` ukáže detail po výběru objektu v seznamu nebo po zadání jména do `Investigate` (skupina jako `group:<název>`).
 
 ### Na co myslet
 
@@ -95,3 +101,5 @@ Workspace se bere z výchozího zdroje workbooku. Při aktualizaci otevřít ulo
 - `Nothing found` znamená, že pravidlo proběhlo nad daty. `Log is empty`, `No events`, `Needs history` a `Not set up` znamenají, že pravidlo nemá co říct.
 - Srovnání `vs before` se počítá z logů při zobrazení. Když se některý log začal sbírat nedávno, může být předchozí období neúplné.
 - Místa jsou přibližná a VPN je mění.
+- `Not known` znamená, že to log neříká, například která metoda MFA uspěla nebo zda je politika zapnutá. Taková přihlášení se do procent nepočítají.
+- `Users who stopped signing in` ukazuje účty, které se přihlásily v předchozím stejně dlouhém období, ale ve zvoleném ne. Nenajde účty, které se nepřihlásily nikdy nebo byly neaktivní už dříve, a potřebuje historii dvojnásobku časového rozsahu. Volba `30 days` vynechá většinu dovolených.

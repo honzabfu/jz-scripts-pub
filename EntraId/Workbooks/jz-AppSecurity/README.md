@@ -1,5 +1,7 @@
 # jz-AppSecurity
 
+**Version 7** (2026-12-23)
+
 [English](#english) · [Česky](#česky)
 
 ![Apps tab: applications with high permissions](screenshot.png)
@@ -38,13 +40,16 @@ The workspace comes from the default resource of the workbook. To update, open t
 
 - Select `Time range` (30 days at most) and `Application`, or `All`.
 - The hidden parameter `High-impact permissions` sets which permissions are highlighted (editable in edit mode).
-- If a table shows nothing, the `Data` tab tells which log does not arrive.
+- If a table shows nothing, the `Data` tab tells which log does not arrive. `No recent data` = nothing for longer than usual (`WarnAfterHours`, 1 to 7 days).
 
 ### Keep in mind
 
 - An application with no activity in the selected range is not listed.
 - Some applications calling Microsoft Graph are shown only as a GUID because no sign-in log names them.
-- Changes are matched to an application by name, not by ID.
+- Changes are matched to an application by ID found in the logs. `Name only` marks records without an ID; they may belong to another app with the same name.
+- Permissions come from tokens; they do not tell which one allowed a specific request.
+- Credential type `Unknown` means the log does not state it. A key ID alone does not tell a secret from a certificate; look it up in the app registration.
+- Grants and roles are a history including failed attempts, not the current state.
 - The logs do not contain expiry of secrets and certificates.
 - If the selected application disappears after changing the range, select `Application` again.
 
@@ -82,12 +87,15 @@ Workspace se bere z výchozího zdroje workbooku. Při aktualizaci otevřít ulo
 
 - Zvolit `Time range` (nejvýš 30 dní) a `Application`, případně `All`.
 - Zvýrazněná oprávnění určuje skrytý parametr `High-impact permissions` (upravitelný v režimu úprav).
-- Když tabulka nic neukazuje, záložka `Data` řekne, který log nepřichází.
+- Když tabulka nic neukazuje, záložka `Data` řekne, který log nepřichází. `No recent data` = nic nepřišlo déle než obvykle (`WarnAfterHours`, 1 až 7 dní).
 
 ### Na co myslet
 
 - Aplikace, která ve zvoleném rozsahu nic nedělala, v seznamu není.
 - Část aplikací volajících Microsoft Graph zůstává jen pod GUID, protože je žádný přihlašovací log nepojmenuje.
-- Změny se k aplikaci párují podle názvu, ne podle ID.
+- Změny se k aplikaci párují podle ID nalezeného v logách. `Name only` označuje záznamy bez ID; mohou patřit jiné aplikaci stejného názvu.
+- Oprávnění pocházejí z tokenů; neříkají, které z nich povolilo konkrétní požadavek.
+- Typ credentialu `Unknown` znamená, že ho log neuvádí. Samotné ID klíče nerozliší secret od certifikátu; dohledat v registraci aplikace.
+- Granty a role jsou historie včetně neúspěšných pokusů, ne aktuální stav.
 - Expirace secretů a certifikátů v logách není.
 - Pokud vybraná aplikace po změně rozsahu v seznamu chybí, znovu vybrat `Application`.
