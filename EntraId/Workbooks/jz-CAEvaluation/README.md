@@ -1,5 +1,7 @@
 # jz-CAEvaluation
 
+**Version 16** (2026-12-23)
+
 [English](#english) · [Česky](#česky)
 
 ![Conditional Access policy matrix with verdicts](screenshot.png)
@@ -14,7 +16,7 @@ Evaluation of Conditional Access policies (report-only and enabled) in Microsoft
 
 | Tab | Content |
 | --- | --- |
-| Report-only | Policy matrix with an informative verdict, causes, new impact and overlaps |
+| Report-only | Policy matrix with an informative verdict, causes, report-only impact on successful sign-ins (and, separately, on sign-ins that did not succeed) and overlaps |
 | Enabled policies | The same for enabled policies, including failed sign-ins |
 | Plans | Rules of CA Policy plans and their state according to audit records |
 | Data and changes | Data coverage in the selected period and CA policy changes |
@@ -45,6 +47,11 @@ The workspace comes from the default resource of the workbook. To update, open t
 - The verdict is informative; the administrator decides whether to enable a policy.
 - A plan with no creation or change record in the retained `AuditLogs` is not shown.
 - Policies scoped to **User actions** are not evaluated in report-only mode.
+- `Unknown result` means the log holds `unknownFutureValue`; it tells neither the mode of the policy nor the outcome.
+- A policy with no evaluation record in the selected period is not listed.
+- In the tables by property, one sign-in is in every property; do not add them up.
+- `Success seen within 10 min` needs the same user and `CorrelationId`. `No` does not prove that the user gave up.
+- Overlaps count each sign-in once. An overlap does not mean that the two policies have the same rules.
 
 ## Česky
 
@@ -56,7 +63,7 @@ Vyhodnocení Conditional Access politik (report-only i zapnutých) v Microsoft E
 
 | Záložka | Obsah |
 | --- | --- |
-| Report-only | Matice politik s informativním verdiktem, příčiny, nový dopad a překryvy |
+| Report-only | Matice politik s informativním verdiktem, příčiny, report-only dopad na úspěšná (a zvlášť na neúspěšná) přihlášení a překryvy |
 | Enabled policies | Totéž pro zapnuté politiky, včetně neúspěšných přihlášení |
 | Plans | Pravidla CA Policy plans a jejich stav podle auditních záznamů |
 | Data and changes | Pokrytí dat ve zvoleném období a změny CA politik |
@@ -87,3 +94,8 @@ Workspace se bere z výchozího zdroje workbooku. Při aktualizaci otevřít ulo
 - Verdikt je informativní; rozhodnutí o zapnutí politiky zůstává na správci.
 - Plán bez záznamu o vytvoření nebo změně v uchovávaných `AuditLogs` se nezobrazí.
 - Politiky se scope **User actions** report-only nevyhodnotí.
+- `Unknown result` znamená, že log obsahuje `unknownFutureValue`; neříká režim politiky ani výsledek.
+- Politika bez záznamu o vyhodnocení ve zvoleném období v seznamu není.
+- V tabulkách podle vlastností je jedno přihlášení v každé vlastnosti; nesčítat.
+- `Success seen within 10 min` vyžaduje stejného uživatele a `CorrelationId`. `No` nedokládá, že se uživatel nepřihlásil jinak.
+- Překryvy počítají každé přihlášení jednou. Překryv neznamená, že mají obě politiky stejná pravidla.
