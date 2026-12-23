@@ -1,6 +1,6 @@
 # jz-MfaGaps
 
-**Version 9** (2026-12-23)
+**Version 10** (2026-12-23)
 
 [English](#english) · [Česky](#česky)
 
