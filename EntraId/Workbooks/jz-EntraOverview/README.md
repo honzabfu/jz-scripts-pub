@@ -1,6 +1,6 @@
 # jz-EntraOverview
 
-**Version 20** (2026-12-23)
+**Version 21** (2026-12-23)
 
 [English](#english) · [Česky](#česky)
 
@@ -52,7 +52,7 @@ The workspace comes from the default resource of the workbook. To update, open t
 - `Nothing found` means the rule ran on data. `Log is empty`, `No events`, `Needs history` and `Not set up` mean the rule cannot tell you anything.
 - The `vs before` comparison is computed from the logs when the workbook opens. If a log started to be collected recently, the previous period can be incomplete.
 - Places are approximate and a VPN changes them.
-- A credential change followed by a suspicious sign-in gives one finding per change. The evidence of password spraying lists at most 100 of the tried accounts (`AccountsTotal` gives their number); `Investigate` finds all of them, up to 10 000 per address.
+- A credential change followed by a suspicious sign-in gives one finding per change; `Count` and `Last seen` cover all related sign-ins from new addresses, the address shown is that of the strongest match. The evidence of password spraying lists at most 100 of the tried accounts (`AccountsTotal` gives their number); `Investigate` finds all of them, up to 10 000 per address.
 - `Not known` means that the log does not say, for example which MFA method succeeded or whether a policy is on. Such sign-ins are not counted in the percentages.
 - `Users who stopped signing in` lists accounts that signed in during the previous period of the same length, but not in the selected one. It does not find accounts that never signed in or were inactive even earlier, and it needs history of twice the time range. Choose `30 days` to skip most holidays.
 
@@ -102,6 +102,6 @@ Workspace se bere z výchozího zdroje workbooku. Při aktualizaci otevřít ulo
 - `Nothing found` znamená, že pravidlo proběhlo nad daty. `Log is empty`, `No events`, `Needs history` a `Not set up` znamenají, že pravidlo nemá co říct.
 - Srovnání `vs before` se počítá z logů při zobrazení. Když se některý log začal sbírat nedávno, může být předchozí období neúplné.
 - Místa jsou přibližná a VPN je mění.
-- Změna credentialu s podezřelým následným přihlášením dává jeden nález za každou změnu. Důkazy u password spraye vypisují nejvýše 100 zkoušených účtů (`AccountsTotal` udává počet); `Investigate` dohledá všechny, do 10 000 na adresu.
+- Změna credentialu s podezřelým následným přihlášením dává jeden nález za každou změnu; `Count` a `Last seen` zahrnují všechna související přihlášení z nových adres, zobrazená adresa patří nejsilnější shodě. Důkazy u password spraye vypisují nejvýše 100 zkoušených účtů (`AccountsTotal` udává počet); `Investigate` dohledá všechny, do 10 000 na adresu.
 - `Not known` znamená, že to log neříká, například která metoda MFA uspěla nebo zda je politika zapnutá. Taková přihlášení se do procent nepočítají.
 - `Users who stopped signing in` ukazuje účty, které se přihlásily v předchozím stejně dlouhém období, ale ve zvoleném ne. Nenajde účty, které se nepřihlásily nikdy nebo byly neaktivní už dříve, a potřebuje historii dvojnásobku časového rozsahu. Volba `30 days` vynechá většinu dovolených.

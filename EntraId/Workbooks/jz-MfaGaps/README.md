@@ -6,7 +6,7 @@
 
 ![Gaps tab: summary and applications](screenshot.png)
 
-*Anonymized lab data. The screenshot shows version 7.*
+*Anonymized lab data. The screenshot shows version 11.*
 
 ## English
 
